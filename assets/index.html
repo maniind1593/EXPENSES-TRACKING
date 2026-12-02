@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mani Money</title>
+<style>
+:root{--ink:#12263A;--paper:#F2F5F3;--card:#fff;--brass:#D99A1E;--jade:#1F7A5C;--rose:#B3382C;--mu:#5C6B76;--ln:#DCE3E0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Noto Sans Tamil",system-ui,sans-serif;padding-bottom:72px}
+[hidden]{display:none!important}
+.hero{background:var(--ink);color:#fff;padding:16px 16px 14px;border-bottom:4px solid var(--brass)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hero .nav button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;width:42px;height:36px;font-size:20px}
+.big{font-size:38px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums;margin-top:6px}
+.sub{color:#B9C6CF;font-size:13px}.mu{color:var(--mu);font-size:13px}
+.card{background:var(--card);margin:12px;padding:12px;border-radius:14px;border:1px solid var(--ln)}
+.row{display:flex;gap:8px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--ln);border-radius:10px;font:inherit;color:var(--ink);background:#fff}
+input[type=checkbox]{width:auto}
+.seg,.ic{border:1px solid var(--ln);background:#fff;border-radius:10px;font:inherit;padding:0 14px;min-width:54px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1px solid var(--ln);background:#fff;border-radius:20px;padding:6px 11px;font:inherit;font-size:13px;color:var(--ink)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.primary{width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:var(--brass);color:#12263A;font:inherit;font-weight:700}
+.dark{background:var(--ink);color:#fff}
+.item{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 12px 8px;background:#fff;border:1px solid var(--ln);border-radius:12px}
+.item .t{flex:1}.item b{font-variant-numeric:tabular-nums}
+.x{border:0;background:none;color:var(--rose);font-size:18px}
+.bar{height:10px;background:var(--ln);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--jade)}
+.cr{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px}.cr span{width:96px}.cr .bar{flex:1;margin:0}.cr b{width:74px;text-align:right}
+.wk{display:flex;align-items:flex-end;gap:6px;height:100px;margin-top:8px}.wk div{flex:1;text-align:center;font-size:11px;color:var(--mu)}.wk i{display:block;background:var(--brass);border-radius:5px 5px 0 0;min-height:2px;margin-bottom:3px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{font-size:12px;color:var(--mu);display:block}
+.tb{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--ln)}
+.tb button{flex:1;border:0;background:none;padding:9px 0 11px;font:inherit;font-size:12px;color:var(--mu)}
+.tb button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--brass)}
+.tb i{display:block;font-style:normal;font-size:18px}
+</style></head><body>
+
+<section id="t-today" class="pg">
+  <div class="hero">
+    <div class="nav"><button id="pd">&lsaquo;</button><b id="dlab"></b><button id="nd">&rsaquo;</button></div>
+    <div class="big" id="dtot"></div><div class="sub" id="dsar"></div>
+  </div>
+  <div class="card">
+    <div class="row"><input id="amt" type="number" inputmode="decimal" placeholder="Amount"><button class="seg" id="cu">&#8377;</button><button class="ic" id="mic">&#127908;</button></div>
+    <div class="chips" id="chips"></div>
+    <input id="note" placeholder="Note (optional)">
+    <button class="primary" id="add">Add expense</button>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section id="t-mon" class="pg" hidden>
+  <div class="hero">
+    <div class="nav"><button id="mprev">&lsaquo;</button><b id="mlab"></b><button id="mnext">&rsaquo;</button></div>
+    <div class="big" id="mtot"></div><div class="sub" id="msar"></div>
+  </div>
+  <div class="card"><label class="f">Monthly budget &#8377;<input id="bud" type="number" inputmode="numeric"></label><div class="bar"><i id="bbar"></i></div><div class="mu" id="bnote"></div></div>
+  <div class="card"><b>By category</b><div id="cats"></div></div>
+  <div class="card"><b>Last 7 days</b><div class="wk" id="wk"></div></div>
+</section>
+
+<section id="t-plan" class="pg" hidden>
+  <div class="hero"><b>SIP and SBI loan plan</b><div class="big" id="pst"></div><div class="sub" id="psub"></div></div>
+  <div class="card g2">
+    <label class="f">Monthly SIP &#8377;<input id="psip" type="number" inputmode="numeric"></label>
+    <label class="f">Loan amount &#8377;<input id="ptgt" type="number" inputmode="numeric"></label>
+    <label class="f">Expected return % a year<input id="pret" type="number" inputmode="decimal"></label>
+  </div>
+  <div id="plist"></div>
+</section>
+
+<section id="t-fx" class="pg" hidden>
+  <div class="hero"><b>SAR and INR</b><div class="big" id="fxv"></div><div class="sub" id="fxs">Planning rate. Tap Check live rate to update it.</div></div>
+  <div class="card">
+    <label class="f">&#8377; per 1 SAR<input id="fx" type="number" step="0.01" inputmode="decimal"></label>
+    <button class="primary" id="live">Check live rate</button>
+    <div class="g2" style="margin-top:10px"><label class="f">SAR<input id="csar" type="number" step="0.01" inputmode="decimal"></label><label class="f">INR &#8377;<input id="cinr" type="number" step="0.01" inputmode="decimal"></label></div>
+  </div>
+  <div class="card">
+    <b>Reminder and voice</b>
+    <label class="f" style="margin:10px 0"><input type="checkbox" id="rem"> Remind me on the 18th at 7 pm every month</label>
+    <label class="f">Voice language<select id="lang"><option value="ta-IN">Tamil</option><option value="en-IN">English (India)</option></select></label>
+    <button class="primary" id="say">Read today's total aloud</button>
+  </div>
+  <div class="card">
+    <b>Backup</b><div class="mu">Share a copy of your data, or paste one to restore it.</div>
+    <button class="primary" id="exp">Share backup</button>
+    <textarea id="impt" rows="3" placeholder="Paste backup text here" style="margin-top:8px"></textarea>
+    <button class="primary dark" id="imp">Restore from text</button>
+  </div>
+</section>
+
+<nav class="tb">
+  <button class="on" data-t="today"><i>&#129534;</i>Today</button>
+  <button data-t="mon"><i>&#128202;</i>Month</button>
+  <button data-t="plan"><i>&#127919;</i>Plan</button>
+  <button data-t="fx"><i>&#128177;</i>SAR/INR</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const CATS=[['food','🍛','Food'],['tea','☕','Tea'],['move','🚌','Travel'],['fuel','⛽','Fuel'],['shop','🛒','Groceries'],['bill','💡','Bills'],['buy','🛍️','Shopping'],['care','💊','Health'],['other','🧾','Other']];
+const KW={tea:/tea|chai|coffee|டீ|தேநீர்|காபி/i,fuel:/petrol|fuel|diesel|பெட்ரோல்|டீசல்/i,move:/\bbus\b|auto|taxi|metro|train|travel|ticket|பஸ்|ஆட்டோ|டிக்கெட்/i,shop:/grocer|vegetable|milk|மளிகை|காய்கறி|பால்|அரிசி/i,bill:/bill|recharge|rent|electric|water|wifi|பில்|ரீசார்ஜ்|வாடகை/i,care:/medic|doctor|hospital|pharmacy|மருந்து|மருத்துவ/i,buy:/dress|shirt|shoe|shopping|துணி|ஆடை/i,food:/food|meal|lunch|dinner|breakfast|biryani|tiffin|hotel|சாப்பாடு|உணவு|பிரியாணி|டிபன்|ஹோட்டல்/i};
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+let S={};try{S=JSON.parse(localStorage.getItem('mm')||'{}')}catch(e){}
+S.e=S.e||[];S.fx=S.fx>0?S.fx:24.86;S.bud=S.bud||0;S.lang=S.lang||'ta-IN';S.p=S.p||{sip:5500,tgt:88000,r:12,m:{}};
+const save=()=>{try{localStorage.setItem('mm',JSON.stringify(S))}catch(e){}};
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const sar=n=>'SAR '+(n/S.fx).toFixed(2);
+const sum=a=>a.reduce((s,x)=>s+x.a,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let day=new Date(),mon=new Date(),cur='INR',cat='food';mon.setDate(1);
+
+function today(){
+  const k=ds(day),L=S.e.filter(x=>x.d===k),t=sum(L);
+  $('dlab').textContent=(k===ds(new Date())?'Today, ':'')+day.getDate()+' '+MN[day.getMonth()]+' '+day.getFullYear();
+  $('dtot').textContent=inr(t);$('dsar').textContent=sar(t)+' at ₹'+S.fx+' per SAR';
+  $('chips').innerHTML=CATS.map(c=>`<button class="chip${c[0]===cat?' on':''}" data-c="${c[0]}">${c[1]} ${c[2]}</button>`).join('');
+  $('list').innerHTML=L.length?L.slice().reverse().map(x=>{const c=CATS.find(y=>y[0]===x.c)||CATS[8];return `<div class="item"><span>${c[1]}</span><div class="t"><b>${inr(x.a)}</b>${x.u==='SAR'?' <span class="mu">(SAR '+x.o+')</span>':''}<br><span class="mu">${c[2]}${x.n?': '+esc(x.n):''}</span></div><button class="x" data-del="${x.id}">✕</button></div>`}).join(''):'<div class="card mu">No expenses on this day. Add the first one above.</div>';
+}
+function month(){
+  const p=mon.getFullYear()+'-'+pad(mon.getMonth()+1),L=S.e.filter(x=>x.d.startsWith(p)),t=sum(L);
+  $('mlab').textContent=MN[mon.getMonth()]+' '+mon.getFullYear();$('mtot').textContent=inr(t);$('msar').textContent=sar(t);
+  $('bud').value=S.bud||'';
+  $('bbar').style.width=(S.bud>0?Math.min(100,t/S.bud*100):0)+'%';$('bbar').style.background=S.bud>0&&t>S.bud?'var(--rose)':'var(--jade)';
+  $('bnote').textContent=S.bud>0?(t>S.bud?inr(t-S.bud)+' over budget':inr(S.bud-t)+' left this month'):'Set a budget to track it.';
+  const by={};L.forEach(x=>by[x.c]=(by[x.c]||0)+x.a);const mx=Math.max(1,...Object.values(by));
+  $('cats').innerHTML=Object.keys(by).length?CATS.filter(c=>by[c[0]]).sort((a,b)=>by[b[0]]-by[a[0]]).map(c=>`<div class="cr"><span>${c[1]} ${c[2]}</span><div class="bar"><i style="width:${by[c[0]]/mx*100}%"></i></div><b>${inr(by[c[0]])}</b></div>`).join(''):'<div class="mu">Nothing spent yet.</div>';
+  const w=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);w.push([d.getDate(),sum(S.e.filter(x=>x.d===ds(d)))])}
+  const wm=Math.max(1,...w.map(x=>x[1]));$('wk').innerHTML=w.map(x=>`<div><i style="height:${x[1]/wm*70}px"></i>${x[0]}</div>`).join('');
+}
+const fv=n=>{const r=S.p.r/1200,s=S.p.sip;return r?s*((Math.pow(1+r,n)-1)/r)*(1+r):s*n};
+const need=()=>{for(let n=1;n<=120;n++)if(fv(n)>=S.p.tgt)return n;return 120};
+const pk=i=>{const d=new Date(2026,11+i,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)};
+const pl=i=>{const d=new Date(2026,11+i,1);return MN[d.getMonth()]+' '+d.getFullYear()};
+function plan(){
+  const n=need(),M=S.p.m,paid=Object.keys(M).filter(k=>M[k].p).length;
+  $('pst').textContent=paid+' of '+n+' SIPs paid';
+  $('psub').textContent=inr(S.p.sip)+' a month, about '+sar(S.p.sip)+' each. Last SIP in '+pl(n-1)+'.';
+  $('psip').value=S.p.sip;$('ptgt').value=S.p.tgt;$('pret').value=S.p.r;
+  let h='';
+  for(let i=0;i<Math.min(n,48);i++){
+    const k=pk(i),m=M[k]||{},rate=+m.r||S.fx;
+    h+=`<div class="card"><div class="nav"><b>${pl(i)}</b><label class="mu"><input type="checkbox" ${m.p?'checked':''} data-k="${k}" data-f="p"> SIP paid</label></div><div class="g2" style="margin-top:8px"><label class="f">₹ per SAR that day<input type="number" step="0.01" value="${+m.r||''}" data-k="${k}" data-f="r"></label><div><span class="mu">SAR cost</span><br><b>SAR ${(S.p.sip/rate).toFixed(2)}</b></div><label class="f">My portfolio ₹<input type="number" value="${+m.v||''}" data-k="${k}" data-f="v"></label><label class="f">CIBIL score<input type="number" min="300" max="900" value="${+m.c||''}" data-k="${k}" data-f="c"></label></div></div>`;
+  }
+  $('plist').innerHTML=h;
+}
+function fxr(){
+  $('fxv').textContent='₹'+S.fx+' per SAR';$('fx').value=S.fx;
+  $('csar').value='100';$('cinr').value=(100*S.fx).toFixed(2);
+  if(S.fxs)$('fxs').textContent='Mid-market rate from '+S.fxs+', checked '+S.fxd+'.';
+}
+const all=()=>{today();month();plan();fxr()};
+
+$('chips').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;today()}};
+$('list').onclick=e=>{const b=e.target.closest('[data-del]');if(b&&confirm('Delete this expense?')){S.e=S.e.filter(x=>String(x.id)!==b.dataset.del);save();today();month()}};
+$('cu').onclick=()=>{cur=cur==='INR'?'SAR':'INR';$('cu').textContent=cur==='INR'?'₹':'SAR'};
+$('add').onclick=()=>{
+  const v=parseFloat($('amt').value);if(!(v>0)){$('amt').focus();return}
+  S.e.push({id:Date.now(),d:ds(day),a:cur==='SAR'?v*S.fx:v,o:v,u:cur,c:cat,n:$('note').value.trim()});
+  save();$('amt').value='';$('note').value='';today();month();
+};
+$('pd').onclick=()=>{day.setDate(day.getDate()-1);today()};
+$('nd').onclick=()=>{day.setDate(day.getDate()+1);today()};
+$('mprev').onclick=()=>{mon.setMonth(mon.getMonth()-1);month()};
+$('mnext').onclick=()=>{mon.setMonth(mon.getMonth()+1);month()};
+$('bud').onchange=()=>{S.bud=+$('bud').value||0;save();month()};
+$('psip').onchange=()=>{S.p.sip=+$('psip').value||S.p.sip;save();plan()};
+$('ptgt').onchange=()=>{S.p.tgt=+$('ptgt').value||S.p.tgt;save();plan()};
+$('pret').onchange=()=>{S.p.r=+$('pret').value;save();plan()};
+$('plist').onchange=e=>{const t=e.target,k=t.dataset.k;if(!k)return;const m=S.p.m[k]=S.p.m[k]||{};m[t.dataset.f]=t.type==='checkbox'?t.checked:t.value;save();plan()};
+$('fx').onchange=()=>{S.fx=+$('fx').value||S.fx;save();all()};
+$('csar').oninput=e=>{$('cinr').value=(e.target.value*S.fx).toFixed(2)};
+$('cinr').oninput=e=>{$('csar').value=(e.target.value/S.fx).toFixed(2)};
+$('live').onclick=()=>{if(!window.Android){$('fxs').textContent='Live check works inside the app.';return}$('fxs').textContent='Checking...';Android.fetchRate()};
+window.onRate=(r,src)=>{if(r>0){S.fx=+r.toFixed(2);S.fxs=src;S.fxd=new Date().toLocaleString();save();all()}else $('fxs').textContent='Could not reach the rate service. Check your internet and try again.'};
+$('rem').onchange=()=>{if(window.Android)Android.setReminder($('rem').checked);else{$('rem').checked=false;alert('Reminders work inside the app.')}};
+window.onRem=on=>{$('rem').checked=on};
+if(window.Android)$('rem').checked=Android.reminderOn();
+$('lang').value=S.lang;$('lang').onchange=()=>{S.lang=$('lang').value;save()};
+$('mic').onclick=()=>window.Android?Android.listen(S.lang):alert('Voice input works inside the app.');
+window.onVoice=t=>{
+  const m=t.match(/\d+(?:\.\d+)?/);if(m)$('amt').value=m[0];
+  cur=/riyal|\bsar\b|ரியால்/i.test(t)?'SAR':'INR';$('cu').textContent=cur==='INR'?'₹':'SAR';
+  for(const k of Object.keys(KW))if(KW[k].test(t)){cat=k;break}
+  $('note').value=t;today();
+};
+$('say').onclick=()=>{
+  const L=S.e.filter(x=>x.d===ds(new Date())),t=Math.round(sum(L));
+  const s=S.lang==='ta-IN'?'இன்னைக்கு மொத்த செலவு '+t+' ரூபாய். '+L.length+' பதிவுகள்.':'Today you spent '+t+' rupees in '+L.length+' entries.';
+  window.Android?Android.speak(s,S.lang):alert(s);
+};
+$('exp').onclick=()=>{const j=JSON.stringify(S);if(window.Android)Android.share(j);else if(navigator.clipboard)navigator.clipboard.writeText(j)};
+$('imp').onclick=()=>{try{const o=JSON.parse($('impt').value);if(!o.e||!o.p)throw 0;S=o;save();location.reload()}catch(x){alert('That backup text is not valid.')}};
+document.querySelectorAll('.tb button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tb button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pg').forEach(p=>p.hidden=p.id!=='t-'+b.dataset.t);scrollTo(0,0);
+});
+all();
+</script>
+</body></html>
